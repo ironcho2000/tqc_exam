@@ -7,7 +7,7 @@
 </head>
 <body class="bg-light d-flex align-items-center min-vh-100">
   <div class="container">
-    <div class="card shadow mx-auto" style="max-width:600px;">
+    <div class="card shadow mx-auto" style="max-width:480px;">
       <div class="card-body text-center">
         <h3 class="mb-3">答題結果</h3>
         <p>✅ 答對：{{ correct }} 題</p>
@@ -15,9 +15,13 @@
         <p>總分：{{ score }}/{{ total }}</p>
         <p class="fw-bold">正確率：{{ percent }}%</p>
 
+        {% if elapsed is not none %}
+          <p class="text-muted">花費時間：{{ (elapsed // 60) }} 分 {{ (elapsed % 60) }} 秒</p>
+        {% endif %}
+
         <div class="d-flex justify-content-between mt-4">
           <a href="{{ url_for('review', ids=ids) }}" class="btn btn-info w-25">檢視詳解</a>
-          <a href="{{ url_for('index') }}" class="btn btn-warning w-25">再測一次</a>
+          <a href="{{ url_for('retry') }}" class="btn btn-warning w-25">再測一次</a>
           <a href="{{ url_for('index') }}" class="btn btn-secondary w-25">回首頁</a>
         </div>
       </div>

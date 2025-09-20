@@ -4,11 +4,10 @@ import json, random, time
 app = Flask(__name__)
 app.secret_key = "replace-with-a-secure-random-key"
 
-# 載入題庫（來源：All_questions.json）
+# 載入題庫
 with open("All_questions.json", "r", encoding="utf-8") as f:
     all_questions = json.load(f)
 
-# 取得可選的 subject 列表（去重、排序）
 subjects = sorted({q["subject"] for q in all_questions})
 
 def get_questions_by_subject(subject):
@@ -40,33 +39,55 @@ def index():
         session["answers"] = {}
         session["ids"] = ids
         session["subject"] = subject
-
-        # 一律記錄開始時間（不論是否計時）
         session["time_start"] = int(time.time())
 
-        # 如果有設定限時，才存 time_limit
+        # 儲存最後一次設定，用於再測一次
+        session["last_subject"] = subject
+        session["last_num"] = num
+        session["last_timer_enabled"] = timer_enabled
+        session["last_timer_minutes"] = int(timer_minutes) if (timer_enabled and timer_minutes and timer_minutes.isdigit()) else None
+
         session["timer_enabled"] = timer_enabled
-        if timer_enabled and timer_minutes and timer_minutes.isdigit():
-            session["time_limit"] = int(timer_minutes) * 60
+        if timer_enabled and session["last_timer_minutes"]:
+            session["time_limit"] = session["last_timer_minutes"] * 60
 
         return redirect(url_for("exam", ids=ids, index=0))
 
     return render_template("index.html", subjects=subjects)
 
+@app.route("/retry")
+def retry():
+    subject = session.get("last_subject")
+    num = session.get("last_num")
+    if not subject or not num:
+        return redirect(url_for("index"))
+
+    pool = get_questions_by_subject(subject)
+    selected = random.sample(pool, num)
+    ids = ",".join(str(q["id"]) for q in selected)
+
+    session["answers"] = {}
+    session["ids"] = ids
+    session["subject"] = subject
+    session["time_start"] = int(time.time())
+
+    if session.get("last_timer_enabled"):
+        session["timer_enabled"] = True
+        if session.get("last_timer_minutes"):
+            session["time_limit"] = session["last_timer_minutes"] * 60
+    else:
+        session["timer_enabled"] = False
+
+    return redirect(url_for("exam", ids=ids, index=0))
+
 @app.route("/exam/<ids>/<int:index>", methods=["GET", "POST"])
 def exam(ids, index):
-#    q_ids = [int(x) for x in ids.split(",") if x.strip()]
-#    selected = [q for q in all_questions if q["id"] in q_ids]
     q_ids = [int(x) for x in ids.split(",") if x.strip()]
     selected = [next(q for q in all_questions if q["id"] == qid) for qid in q_ids]
-
-    # 保持原抽題順序
-    selected = sorted(selected, key=lambda q: q_ids.index(q["id"]))
     total = len(selected)
     if index < 0 or index >= total:
         return redirect(url_for("exam", ids=ids, index=0))
 
-    # POST -> 存當前作答並處理按鈕行為
     if request.method == "POST":
         qid = str(selected[index]["id"])
         user_answer = request.form.getlist("answer")
@@ -86,7 +107,7 @@ def exam(ids, index):
     user_answer = session.get("answers", {}).get(str(question["id"]), [])
     subject = session.get("subject", "")
 
-    # 計算剩餘時間（僅限時才有）
+    # 計算剩餘時間
     remaining = None
     if session.get("timer_enabled"):
         start = session.get("time_start")
@@ -110,8 +131,7 @@ def exam(ids, index):
 @app.route("/result/<ids>")
 def result(ids):
     q_ids = [int(x) for x in ids.split(",") if x.strip()]
-    selected = [q for q in all_questions if q["id"] in q_ids]
-    selected = sorted(selected, key=lambda q: q_ids.index(q["id"]))
+    selected = [next(q for q in all_questions if q["id"] == qid) for qid in q_ids]
     answers = session.get("answers", {})
 
     score = correct = wrong = 0
@@ -126,8 +146,6 @@ def result(ids):
             wrong += 1
 
     percent = round(score / len(selected) * 100, 2) if selected else 0
-
-    # 花費時間（無論是否限時都會有）
     elapsed = None
     if session.get("time_start"):
         elapsed = int(time.time()) - session["time_start"]
@@ -139,9 +157,9 @@ def result(ids):
 @app.route("/review/<ids>")
 def review(ids):
     q_ids = [int(x) for x in ids.split(",") if x.strip()]
-    selected = [q for q in all_questions if q["id"] in q_ids]
-    selected = sorted(selected, key=lambda q: q_ids.index(q["id"]))
+    selected = [next(q for q in all_questions if q["id"] == qid) for qid in q_ids]
     answers = session.get("answers", {})
+
     review_data = []
     for q in selected:
         qid = str(q["id"])
@@ -158,4 +176,6 @@ def review(ids):
             "is_correct": is_correct,
             "type": "單選" if len(correct_answer) == 1 else "複選"
         })
+
     return render_template("review.html", review_data=review_data)
+  

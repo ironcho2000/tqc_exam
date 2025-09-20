@@ -53,8 +53,10 @@
           {% if question.answer|length == 1 %}
             {% for key, opt in question.options.items() %}
               <div class="form-check mb-2">
-                <input class="form-check-input" type="radio" name="answer" value="{{ key }}" id="opt{{ key }}" {% if key in user_answer %}checked{% endif %}>
-                <label class="form-check-label" for="opt{{ key }}">
+                <input class="form-check-input" type="radio" name="answer"
+                       value="{{ key }}" id="opt{{ question.id }}_{{ key }}"
+                       {% if key in user_answer %}checked{% endif %}>
+                <label class="form-check-label" for="opt{{ question.id }}_{{ key }}">
                   {{ key }}. {{ opt }}
                 </label>
               </div>
@@ -62,8 +64,10 @@
           {% else %}
             {% for key, opt in question.options.items() %}
               <div class="form-check mb-2">
-                <input class="form-check-input" type="checkbox" name="answer" value="{{ key }}" id="opt{{ key }}" {% if key in user_answer %}checked{% endif %}>
-                <label class="form-check-label" for="opt{{ key }}">
+                <input class="form-check-input" type="checkbox" name="answer"
+                       value="{{ key }}" id="opt{{ question.id }}_{{ key }}"
+                       {% if key in user_answer %}checked{% endif %}>
+                <label class="form-check-label" for="opt{{ question.id }}_{{ key }}">
                   {{ key }}. {{ opt }}
                 </label>
               </div>
