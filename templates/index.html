@@ -31,6 +31,16 @@
             <input id="num" name="num" type="number" min="1" class="form-control" placeholder="輸入想練習的題數" required>
           </div>
 
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="timer_enabled" name="timer_enabled" onchange="toggleTimerInput()">
+            <label class="form-check-label" for="timer_enabled">需要計時</label>
+          </div>
+
+          <div class="mb-3" id="timer_input" style="display:none;">
+            <label for="timer_minutes" class="form-label">計時分鐘數：</label>
+            <input id="timer_minutes" name="timer_minutes" type="number" min="1" class="form-control" placeholder="例如：30">
+          </div>
+
           <div class="d-grid">
             <button type="submit" class="btn btn-primary">開始測驗</button>
           </div>
@@ -38,5 +48,13 @@
       </div>
     </div>
   </div>
+
+  <script>
+    function toggleTimerInput() {
+      const cb = document.getElementById('timer_enabled');
+      const ti = document.getElementById('timer_input');
+      ti.style.display = cb.checked ? 'block' : 'none';
+    }
+  </script>
 </body>
 </html>
