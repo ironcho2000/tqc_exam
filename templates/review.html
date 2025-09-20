@@ -1,64 +1,56 @@
 <!doctype html>
-<html>
+<html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <title>答題詳解</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin:0; padding:20px; max-width:900px; margin-left:auto; margin-right:auto; }
-    .item { border:1px solid #ddd; padding:12px; border-radius:8px; margin-bottom:12px; }
-    .meta { color:#666; font-size:13px; margin-bottom:8px; }
-    .btns { display:flex; justify-content:space-between; margin-top:18px; }
-    .btns a { padding:8px 12px; border:1px solid #888; border-radius:6px; text-decoration:none; color:#000; width:30%; text-align:center; }
-    .correct { color:green; font-weight:700; }
-    .wrong { color:red; font-weight:700; }
-  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-  <h2 style="text-align:center">答題詳解</h2>
+<body class="bg-light">
+  <div class="container py-4">
+    <h3 class="text-center mb-4">答題詳解</h3>
 
-  {% for q in review_data %}
-    <div class="item">
-      <div class="meta">{{ loop.index }}. 題號 {{ q.id }} | 題型：{{ q.type }}</div>
-      <div><strong>{{ q.question }}</strong></div>
+    {% for q in review_data %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h6 class="text-muted">{{ loop.index }}. 題號 {{ q.id }} | 題型：{{ q.type }}</h6>
+          <p><strong>{{ q.question }}</strong></p>
 
-      {% if q.image %}
-        <div style="text-align:center; margin:8px 0;">
-          <img src="{{ url_for('static', filename=q.image) }}" alt="image" style="max-width:100%; height:auto; border:1px solid #eee;">
-        </div>
-      {% endif %}
+          {% if q.image %}
+            <div class="text-center mb-3">
+              <img src="{{ url_for('static', filename=q.image) }}" class="img-fluid rounded border" alt="題目圖片">
+            </div>
+          {% endif %}
 
-      <div style="margin-top:8px;">
-        <div><strong>正確答案：</strong>
-          {% for a in q.correct_answer %}
-            {{ a }}. {{ q.options[a] }}{% if not loop.last %}，{% endif %}
-          {% endfor %}
-        </div>
-
-        <div style="margin-top:6px;"><strong>你的答案：</strong>
-          {% if q.user_answer %}
-            {% for a in q.user_answer %}
+          <p><strong>正確答案：</strong>
+            {% for a in q.correct_answer %}
               {{ a }}. {{ q.options[a] }}{% if not loop.last %}，{% endif %}
             {% endfor %}
-          {% else %}
-            （未作答）
-          {% endif %}
-        </div>
+          </p>
 
-        <div style="margin-top:6px;">
+          <p><strong>你的答案：</strong>
+            {% if q.user_answer %}
+              {% for a in q.user_answer %}
+                {{ a }}. {{ q.options[a] }}{% if not loop.last %}，{% endif %}
+              {% endfor %}
+            {% else %}
+              <span class="text-muted">(未作答)</span>
+            {% endif %}
+          </p>
+
           {% if q.is_correct %}
-            <span class="correct">✅ 答對</span>
+            <span class="badge bg-success">✅ 答對</span>
           {% else %}
-            <span class="wrong">❌ 答錯</span>
+            <span class="badge bg-danger">❌ 答錯</span>
           {% endif %}
         </div>
       </div>
-    </div>
-  {% endfor %}
+    {% endfor %}
 
-  <div class="btns">
-    <a href="{{ url_for('index') }}">回首頁</a>
-    <a href="{{ url_for('index') }}">再測一次</a>
-    <a href="{{ url_for('index') }}">關閉</a>
+    <div class="d-flex justify-content-between mt-4">
+      <a href="{{ url_for('index') }}" class="btn btn-secondary w-25">回首頁</a>
+      <a href="{{ url_for('index') }}" class="btn btn-warning w-25">再測一次</a>
+      <a href="{{ url_for('index') }}" class="btn btn-dark w-25">關閉</a>
+    </div>
   </div>
 </body>
 </html>

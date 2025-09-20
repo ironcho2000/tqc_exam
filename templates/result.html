@@ -1,27 +1,26 @@
 <!doctype html>
-<html>
+<html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
   <title>答題結果</title>
-  <style>
-    body { font-family: Arial, sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
-    .card { width:640px; padding:20px; border:1px solid #ddd; border-radius:8px; text-align:center; }
-    .btn-row { display:flex; justify-content:space-between; margin-top:20px; }
-    .btn-row a { display:inline-block; padding:10px 14px; border-radius:6px; border:1px solid #888; text-decoration:none; color:#000; width:30%; }
-  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-  <div class="card">
-    <h2>答題結果</h2>
-    <p>答對題數：{{ correct }}</p>
-    <p>答錯題數：{{ wrong }}</p>
-    <p>總分：{{ score }}/{{ total }}</p>
-    <p>答對率：{{ percent }}%</p>
+<body class="bg-light d-flex align-items-center min-vh-100">
+  <div class="container">
+    <div class="card shadow mx-auto" style="max-width:600px;">
+      <div class="card-body text-center">
+        <h3 class="mb-3">答題結果</h3>
+        <p>✅ 答對：{{ correct }} 題</p>
+        <p>❌ 答錯：{{ wrong }} 題</p>
+        <p>總分：{{ score }}/{{ total }}</p>
+        <p class="fw-bold">正確率：{{ percent }}%</p>
 
-    <div class="btn-row">
-      <a href="{{ url_for('review', ids=ids) }}">檢視詳解</a>
-      <a href="{{ url_for('index') }}">再測一次</a>
-      <a href="{{ url_for('index') }}">回首頁</a>
+        <div class="d-flex justify-content-between mt-4">
+          <a href="{{ url_for('review', ids=ids) }}" class="btn btn-info w-25">檢視詳解</a>
+          <a href="{{ url_for('index') }}" class="btn btn-warning w-25">再測一次</a>
+          <a href="{{ url_for('index') }}" class="btn btn-secondary w-25">回首頁</a>
+        </div>
+      </div>
     </div>
   </div>
 </body>
