@@ -8,14 +8,20 @@ app.secret_key = "replace-with-a-secure-random-key"
 with open("All_questions.json", "r", encoding="utf-8") as f:
     all_questions = json.load(f)
 
+# { ... } 如果不是 dict 的寫法，就代表 集合 (set)
 subjects = sorted({q["subject"] for q in all_questions})
-
+# subjects = {q["subject"] for q in all_questions}
+   
+# 取得所選科目(subjuect)的題目
 def get_questions_by_subject(subject):
     return [q for q in all_questions if q.get("subject") == subject]
 
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
+   
+        # form.get('xxx')拿取form中叫做xxx的值，
+        # form.['xxx']也可以，但是使用get可以避免字典型態form找不到key時發生錯誤。
         subject = request.form.get("subject")
         num = request.form.get("num")
         timer_enabled = request.form.get("timer_enabled") == "on"
@@ -31,7 +37,8 @@ def index():
         if num > len(pool):
             return render_template("index.html", subjects=subjects,
                                    error=f"題庫中 {subject} 的題數只有 {len(pool)} 題，請減小題數或改選科目")
-
+        
+        # 使用.join將所有要出題的題號用','串起來
         selected = random.sample(pool, num)
         ids = ",".join(str(q["id"]) for q in selected)
 
@@ -45,7 +52,8 @@ def index():
         session["last_subject"] = subject
         session["last_num"] = num
         session["last_timer_enabled"] = timer_enabled
-        session["last_timer_minutes"] = int(timer_minutes) if (timer_enabled and timer_minutes and timer_minutes.isdigit()) else None
+        session["last_timer_minutes"] = int(timer_minutes) if (timer_enabled and timer_minutes and timer_minutes.isdigit()) else None 
+        # 上面一行採用一行写法通常指三元表达式（条件表达式），其语法为 值1 if 条件 else 值2
 
         session["timer_enabled"] = timer_enabled
         if timer_enabled and session["last_timer_minutes"]:
@@ -178,4 +186,6 @@ def review(ids):
         })
 
     return render_template("review.html", review_data=review_data)
-  
+
+if __name__ == "__main__":
+     app.run(debug=False)
