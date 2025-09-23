@@ -2,29 +2,25 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <title>答題結果</title>
+  <title>測驗結果</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body class="bg-light d-flex align-items-center min-vh-100">
-  <div class="container">
-    <div class="card shadow mx-auto" style="max-width:480px;">
-      <div class="card-body text-center">
-        <h3 class="mb-3">答題結果</h3>
-        <p>✅ 答對：{{ correct }} 題</p>
-        <p>❌ 答錯：{{ wrong }} 題</p>
-        <p>總分：{{ score }}/{{ total }}</p>
-        <p class="fw-bold">正確率：{{ percent }}%</p>
-
-        {% if elapsed is not none %}
-          <p class="text-muted">花費時間：{{ (elapsed // 60) }} 分 {{ (elapsed % 60) }} 秒</p>
-        {% endif %}
-
-        <div class="d-flex justify-content-between mt-4">
-          <a href="{{ url_for('review', ids=ids) }}" class="btn btn-info w-25">檢視詳解</a>
-          <a href="{{ url_for('retry') }}" class="btn btn-warning w-25">再測一次</a>
-          <a href="{{ url_for('index') }}" class="btn btn-secondary w-25">回首頁</a>
-        </div>
-      </div>
+<body class="bg-light">
+  <div class="container py-4 text-center">
+    <h2 class="mb-4">測驗結果</h2>
+    <div class="card shadow p-4 mx-auto" style="max-width:500px;">
+      <p>答對：<span class="text-success">{{ correct }}</span></p>
+      <p>答錯：<span class="text-danger">{{ wrong }}</span></p>
+      <p>總分：{{ score }}/{{ total }}</p>
+      <p>正確率：{{ percent }}%</p>
+      {% if elapsed is not none %}
+        <p class="text-muted">花費時間：{{ (elapsed // 60) }} 分 {{ (elapsed % 60) }} 秒</p>
+      {% endif %}
+    </div>
+    <div class="d-flex justify-content-between mt-4">
+      <a href="{{ url_for('review', ids=ids) }}" class="btn btn-info w-25">檢視詳解</a>
+      <a href="{{ url_for('retry') }}" class="btn btn-warning w-25">再測一次</a>
+      <a href="{{ url_for('index') }}" class="btn btn-secondary w-25">回首頁</a>
     </div>
   </div>
 </body>
