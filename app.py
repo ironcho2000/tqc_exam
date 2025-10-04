@@ -147,7 +147,7 @@ def index():
         timer_minutes = request.form.get("timer_minutes")
 
         if not subject or subject not in subjects:
-            return render_template("index.html", subjects=subjects, error="請選擇科目")
+            return render_template("index.html", subjects=subjects, error="請選擇科目" )
         if not num.isdigit() or int(num) < 1:
             return render_template("index.html", subjects=subjects, error="請輸入有效題數")
         num = int(num)
@@ -182,7 +182,7 @@ def index():
 
         return redirect(url_for("exam", ids=ids, index=0))
 
-    return render_template("index.html", subjects=subjects)
+    return render_template("index.html", subjects=subjects, get_questions_by_subject=get_questions_by_subject)
 
 # === 再測一次 ===
 @app.route("/retry")
@@ -225,10 +225,14 @@ def exam(ids, index):
 
         if "prev" in request.form:
             return redirect(url_for("exam", ids=ids, index=max(0, index-1)))
-        if "next" in request.form:
+        elif "next" in request.form:
             return redirect(url_for("exam", ids=ids, index=min(total-1, index+1)))
-        if "submit" in request.form:
+        elif "done" in request.form:
             return redirect(url_for("result", ids=ids))
+        # # 補上 auto_submit 的檢查
+        # elif "submit_" in request.form or request.form.get("auto_submit") == "1":
+            # return redirect(url_for("result", ids=ids))
+
 
     # 剩餘時間計算
     remaining = None
@@ -308,4 +312,4 @@ def review(ids):
 
 # === 啟動程式 ===
 if __name__ == "__main__":
-    app.run(debug=False)
+   app.run(debug=True)

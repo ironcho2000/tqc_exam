@@ -11,16 +11,43 @@
     <form method="POST" class="card shadow p-4 mx-auto" style="max-width:500px;">
       <div class="mb-3">
         <label class="form-label">科目</label>
-        <select name="subject" class="form-select" required>
+        <select  id="subject" name="subject" class="form-select" required>
           <option value="">請選擇科目</option>
           {% for s in subjects %}
             <option value="{{s}}">{{s}}</option>
           {% endfor %}
         </select>
+	
       </div>
       <div class="mb-3">
         <label class="form-label">題目數量</label>
-        <input type="number" name="num" min="1" class="form-control" required>
+		<!-- <input> 元素的 type 如果是 number、date 等，maxlength 屬性會被忽略。  -->
+        <input type="number" id="num_" name="num" min="1" max="999" class="form-control" required disabled />
+		
+		<script>
+			const subjectInput = document.getElementById('subject');
+			const numInput = document.getElementById('num_');
+			subjectInput.addEventListener('change', function(){
+				const selectValue = subjectInput.value;
+				let ss = [];
+				{% for s in subjects %}
+					ss.push("{{s}}");
+				{% endfor %}
+				console.log('Selected value:', selectValue);
+				console.log('ss value:', ss);
+				if (ss.indexOf(selectValue) >= 0) {
+					numInput.disabled = false;
+					console.log('found index', ss.indexOf(selectValue));
+					const pool = {{get_questions_by_subject(selectValue)}};
+					let pool_len = Object.keys(pool).length;
+					console.log('pool', pool);
+				}else{
+					numInput.disabled = true;
+					console.log('Not found.');
+				}
+			});
+		</script>
+		
       </div>
       <div class="mb-3 form-check">
         <input type="checkbox" class="form-check-input" name="timer_enabled" id="timer_check" onchange="toggleTimerInput()">

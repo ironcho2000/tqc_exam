@@ -14,7 +14,7 @@
         <div class="card-body">
           <h5 class="card-title">
             {{ loop.index }}. {{ q.question }}
-            <span class="badge bg-secondary ms-2">{{ q.type }}</span>
+            <!-- <span class="badge bg-secondary ms-2">{{ q.type }}</span> -->
           </h5>
 
           {% if q.image %}
@@ -24,26 +24,40 @@
           {% endif %}
 
           <ul class="list-group mb-3">
-            <li class="list-group-item"><strong>正確答案：</strong>
-              {% for a in q.correct_answer %}
-                {{ q.options[a] }} ({{ a }}){% if not loop.last %}, {% endif %}
-              {% endfor %}
+            <li class="list-group-item"><strong>正確答案：<br></strong>
+			  <table>
+				  {% for a in q.correct_answer %}
+					<tr>
+						<td>&emsp;</td>
+						<td style="vertical-align: top;">({{ a }})</td>
+						<td style="vertical-align: top;">{{ q.options[a] }}</td>
+						<!-- {% if not loop.last %}<br>{% endif %} -->
+					</tr>
+				  {% endfor %}
+			  </table>
             </li>
-            <li class="list-group-item"><strong>你的答案：</strong>
+            <li class="list-group-item"><strong>你的答案：<br></strong>
               {% if q.user_answer %}
-                {% for a in q.user_answer %}
-                  {{ q.options[a] }} ({{ a }}){% if not loop.last %}, {% endif %}
-                {% endfor %}
-              {% else %}
+				<table>
+					{% for a in q.user_answer %}
+						<tr>
+							<td>&emsp;</td>
+							<td style="vertical-align: top;">({{ a }})</td>
+							<td style="vertical-align: top;">{{ q.options[a] }}</td>
+							<!-- {% if not loop.last %}<br>{% endif %} -->
+						</tr>
+					{% endfor %}
+				</table>
+			  {% else %}
                 <span class="text-muted">未作答</span>
               {% endif %}
             </li>
           </ul>
-
+<!-- 🙆‍♂️ , 🙅‍♂️ , ⭕ , ❌ , ✓ , ✗ , 🙆‍♀️ , 🙅‍♀️ , ✅ , ❎ -->
           {% if q.is_correct %}
-            <div class="alert alert-success text-center mb-0">✅ 答對</div>
+            <div class="alert alert-success text-center mb-0">✓ 答對</div>
           {% else %}
-            <div class="alert alert-danger text-center mb-0">❌ 答錯</div>
+            <div class="alert alert-danger text-center mb-0">✗ 答錯</div>
           {% endif %}
         </div>
       </div>
